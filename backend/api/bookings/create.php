@@ -141,5 +141,6 @@ try {
 
     jsonResponse(["message" => "Booking created successfully", "booking" => $booking], 201);
 } catch (Exception $e) {
-    jsonResponse(["message" => "Booking failed: " . $e->getMessage()], 500);
+    error_log('Booking create failed: ' . $e->getMessage());
+    jsonResponse(["message" => "Booking failed. Please try again."], 500);
 }

@@ -23,7 +23,8 @@ if (!$id || !is_numeric($id)) {
     jsonResponse(["message" => "Hotel ID is required"], 400);
 }
 
-$stmt = $conn->prepare("SELECT * FROM hotels WHERE id = ?");
+$id = (int)$id;
+$stmt = $conn->prepare("SELECT id, owner_id FROM hotels WHERE id = ?");
 $stmt->execute([$id]);
 $hotel = $stmt->fetch();
 
@@ -31,12 +32,14 @@ if (!$hotel) {
     jsonResponse(["message" => "Hotel not found"], 404);
 }
 
-if ($hotel['owner_id'] != $_SESSION['user_id']) {
+if ((int)$hotel['owner_id'] !== (int)$_SESSION['user_id']) {
     jsonResponse(["message" => "You can only delete your own hotels"], 403);
 }
 
 $conn->beginTransaction();
 try {
+    $conn->prepare("DELETE FROM reviews WHERE hotel_id = ?")->execute([$id]);
+    $conn->prepare("DELETE FROM notifications WHERE booking_id IN (SELECT id FROM bookings WHERE hotel_id = ?)")->execute([$id]);
     $conn->prepare("DELETE FROM hotel_images WHERE hotel_id = ?")->execute([$id]);
     $conn->prepare("DELETE FROM rooms WHERE hotel_id = ?")->execute([$id]);
     $conn->prepare("DELETE FROM events WHERE hotel_id = ?")->execute([$id]);

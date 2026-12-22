@@ -31,11 +31,12 @@ if (!class_exists('Database')) {
                         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                         PDO::ATTR_EMULATE_PREPARES => false,
                     ]);
-                } catch(PDOException $e) {
+                } catch (PDOException $e) {
+                    error_log('Database connection error: ' . $e->getMessage());
                     http_response_code(500);
                     echo json_encode([
                         "status" => "error",
-                        "message" => "Database connection error: " . $e->getMessage()
+                        "message" => "Database connection error"
                     ]);
                     exit;
                 }
@@ -44,4 +45,3 @@ if (!class_exists('Database')) {
         }
     }
 }
-

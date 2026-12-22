@@ -3,8 +3,26 @@
  * Extracts location details from a Google Maps share URL.
  * Returns: name, display_name, city, country, latitude, longitude
  */
+function isAllowedMapUrl(string $url): bool {
+    $parts = parse_url($url);
+    if (!$parts || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)) return false;
+    $host = strtolower($parts['host'] ?? '');
+    $allowed = [
+        'maps.app.goo.gl', 'goo.gl', 'www.google.com', 'google.com',
+        'maps.google.com', 'www.google.lk', 'google.lk'
+    ];
+    foreach ($allowed as $a) {
+        if ($host === $a || str_ends_with($host, '.' . $a)) return true;
+    }
+    return false;
+}
+
 function extractMapUrl(string $url): array {
     require_once __DIR__ . '/../config/google.php';
+
+    if (!isAllowedMapUrl($url)) {
+        return ["message" => "Only Google Maps URLs are allowed", "error" => true];
+    }
 
     // Follow redirects to resolve shortened URLs (goo.gl, etc.)
     $ch = curl_init();
@@ -12,12 +30,19 @@ function extractMapUrl(string $url): array {
         CURLOPT_URL => $url,
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_MAXREDIRS => 5,
         CURLOPT_TIMEOUT => 10,
+        CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
+        CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
     ]);
     curl_exec($ch);
     $finalUrl = curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
     $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
+
+    if (!isAllowedMapUrl($finalUrl)) {
+        return ["message" => "Resolved URL is not allowed", "error" => true];
+    }
 
     if ($httpCode !== 200 && $httpCode !== 301 && $httpCode !== 302) {
         $finalUrl = $url;

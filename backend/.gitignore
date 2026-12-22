@@ -1,0 +1,8 @@
+.env
+logs/emails.log
+uploads/*
+!uploads/.htaccess
+!uploads/.gitkeep
+!uploads/hotels/
+uploads/hotels/*
+!uploads/hotels/.gitkeep

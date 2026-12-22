@@ -174,8 +174,17 @@ class Hotel extends Model {
     public function deleteFullHotel(int $id): bool {
         $this->beginTransaction();
         try {
-            $this->deleteBy('hotel_id', $id);
-            return $this->delete($id);
+            $this->query("DELETE FROM reviews WHERE hotel_id = ?", [$id]);
+            $this->query("DELETE FROM notifications WHERE booking_id IN (SELECT id FROM bookings WHERE hotel_id = ?)", [$id]);
+            $this->query("DELETE FROM hotel_images WHERE hotel_id = ?", [$id]);
+            $this->query("DELETE FROM rooms WHERE hotel_id = ?", [$id]);
+            $this->query("DELETE FROM events WHERE hotel_id = ?", [$id]);
+            $this->query("DELETE FROM special_offers WHERE hotel_id = ?", [$id]);
+            $this->query("DELETE FROM nearby_places WHERE hotel_id = ?", [$id]);
+            $this->query("DELETE FROM bookings WHERE hotel_id = ?", [$id]);
+            $deleted = $this->delete($id);
+            $this->commit();
+            return $deleted;
         } catch (Exception $e) {
             $this->rollBack();
             throw $e;

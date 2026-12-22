@@ -158,7 +158,11 @@ class PlaceController extends Controller {
         }
 
         require_once __DIR__ . '/../../utils/maps.php';
-        $this->json(extractMapUrl($url));
+        $result = extractMapUrl($url);
+        if (!empty($result['error'])) {
+            $this->json(["message" => $result['message'] ?? "Invalid URL"], 400);
+        }
+        $this->json($result);
     }
 
     public function delete(): void {

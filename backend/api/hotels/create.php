@@ -25,17 +25,17 @@ $address = trim($input['address'] ?? '');
 $city = trim($input['city'] ?? '');
 $country = trim($input['country'] ?? '');
 $price_range = trim($input['price_range'] ?? '');
-$rating = (float)($input['rating'] ?? 0);
 $amenities = trim($input['amenities'] ?? '');
 $travel_purpose = trim($input['travel_purpose'] ?? '');
+$map_url = trim($input['map_url'] ?? '');
 
 if (empty($name)) {
     jsonResponse(["message" => "Hotel name is required"], 422);
 }
 
-$stmt = $conn->prepare("INSERT INTO hotels (owner_id, name, description, location, address, city, country, price_range, rating, amenities, travel_purpose)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-$stmt->execute([$_SESSION['user_id'], $name, $description, $location, $address, $city, $country, $price_range, $rating, $amenities, $travel_purpose]);
+$stmt = $conn->prepare("INSERT INTO hotels (owner_id, name, description, location, address, city, country, price_range, rating, amenities, travel_purpose, map_url)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)");
+$stmt->execute([$_SESSION['user_id'], $name, $description, $location, $address, $city, $country, $price_range, $amenities, $travel_purpose, $map_url]);
 
 $hotelId = $conn->lastInsertId();
 

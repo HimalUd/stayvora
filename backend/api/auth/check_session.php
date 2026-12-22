@@ -19,13 +19,18 @@ if (!isLoggedIn()) {
 $db = new Database();
 $conn = $db->getConnection();
 
-$stmt = $conn->prepare("SELECT id, name, email, phone, role, created_at FROM users WHERE id = ?");
+$stmt = $conn->prepare("SELECT id, name, email, phone, role, is_active, created_at FROM users WHERE id = ?");
 $stmt->execute([$_SESSION['user_id']]);
 $user = $stmt->fetch();
 
 if (!$user) {
     session_destroy();
     jsonResponse(["message" => "User not found"], 401);
+}
+
+if (isset($user['is_active']) && !(int)$user['is_active']) {
+    destroySession();
+    jsonResponse(["message" => "Your account has been deactivated"], 401);
 }
 
 jsonResponse(["user" => $user]);

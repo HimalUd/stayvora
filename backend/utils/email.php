@@ -1,13 +1,15 @@
 <?php
 
 function logEmail($userEmail, $subject, $message) {
-    $logEntry = date('Y-m-d H:i:s') . " - TO: $userEmail - SUBJECT: $subject - MESSAGE: " . str_replace("\n", " ", $message) . PHP_EOL;
+    $safeMessage = preg_replace('/\b\d{6}\b/', '******', (string)$message);
+    $safeMessage = preg_replace('/(verification code is:?)\s*\S+/i', '$1 ******', (string)$safeMessage);
+    $logEntry = date('Y-m-d H:i:s') . " - TO: $userEmail - SUBJECT: $subject - MESSAGE: " . str_replace("\n", " ", $safeMessage) . PHP_EOL;
     $logFile = __DIR__ . '/../logs/emails.log';
     $logDir = dirname($logFile);
     if (!is_dir($logDir)) {
-        mkdir($logDir, 0777, true);
+        mkdir($logDir, 0750, true);
     }
-    file_put_contents($logFile, $logEntry, FILE_APPEND);
+    @file_put_contents($logFile, $logEntry, FILE_APPEND);
 }
 
 function sendMail($userEmail, $subject, $message) {

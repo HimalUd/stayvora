@@ -62,7 +62,11 @@ class HotelController extends Controller {
         }
 
         require_once __DIR__ . '/../../utils/maps.php';
-        $this->json(extractMapUrl($url));
+        $result = extractMapUrl($url);
+        if (!empty($result['error'])) {
+            $this->json(["message" => $result['message'] ?? "Invalid URL"], 400);
+        }
+        $this->json($result);
     }
 
     public function update(): void {
@@ -180,6 +184,8 @@ class HotelController extends Controller {
 
         try {
             $this->hotelModel->beginTransaction();
+            $this->hotelModel->query("DELETE FROM reviews WHERE hotel_id = ?", [$id]);
+            $this->hotelModel->query("DELETE FROM notifications WHERE booking_id IN (SELECT id FROM bookings WHERE hotel_id = ?)", [$id]);
             $this->hotelModel->query("DELETE FROM hotel_images WHERE hotel_id = ?", [$id]);
             $this->hotelModel->query("DELETE FROM rooms WHERE hotel_id = ?", [$id]);
             $this->hotelModel->query("DELETE FROM events WHERE hotel_id = ?", [$id]);

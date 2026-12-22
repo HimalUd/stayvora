@@ -9,5 +9,16 @@ function jsonResponse($data, $statusCode = 200) {
 }
 
 function getInput() {
-    return json_decode(file_get_contents('php://input'), true);
+    $input = json_decode(file_get_contents('php://input'), true);
+    return is_array($input) ? $input : [];
+}
+
+function requireActiveUser(PDO $conn): void {
+    $stmt = $conn->prepare("SELECT id, role, is_active FROM users WHERE id = ?");
+    $stmt->execute([$_SESSION['user_id']]);
+    $user = $stmt->fetch();
+    if (!$user || (isset($user['is_active']) && !(int)$user['is_active'])) {
+        destroySession();
+        jsonResponse(["message" => "Unauthorized. Please login again."], 401);
+    }
 }

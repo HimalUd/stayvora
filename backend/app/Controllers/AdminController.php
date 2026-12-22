@@ -114,6 +114,8 @@ class AdminController extends Controller {
 
         try {
             $this->hotelModel->beginTransaction();
+            $this->hotelModel->query("DELETE FROM reviews WHERE hotel_id = ?", [$id]);
+            $this->hotelModel->query("DELETE FROM notifications WHERE booking_id IN (SELECT id FROM bookings WHERE hotel_id = ?)", [$id]);
             $this->hotelModel->query("DELETE FROM hotel_images WHERE hotel_id = ?", [$id]);
             $this->hotelModel->query("DELETE FROM bookings WHERE hotel_id = ?", [$id]);
             $this->hotelModel->query("DELETE FROM rooms WHERE hotel_id = ?", [$id]);
